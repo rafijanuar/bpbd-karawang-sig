@@ -18,6 +18,3 @@
 3. Sesuaikan konfigurasi user/password database di `config/database.php` jika diperlukan.
 4. Akses aplikasi melalui browser di `http://localhost/bpbd-karawang-sig/`.
 
-## Akun Uji Coba Default
-- **Admin Pusdalops:** Username `admin` | Password `password123`
-- **Petugas Lapangan (TRC):** Username `trc_budi` | Password `password123`
