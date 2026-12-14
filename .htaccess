@@ -1,0 +1,13 @@
+# 1. Matikan Directory Listing (Mencegah orang luar melihat isi folder /config, /includes, /api)
+Options -Indexes
+
+# 2. Lindungi file sensitif (database .sql, .gitignore, .htaccess) agar tidak bisa diunduh lewat browser
+<FilesMatch "\.(sql|log|ini|htaccess|gitignore)$">
+    Require all denied
+</FilesMatch>
+
+# 3. Blokir akses langsung ke file konfigurasi & template internal jika dibuka manual di URL
+RedirectMatch 403 ^.*/(config|includes)/.*$
+
+# 4. Arahkan otomatis halaman nyasar (404 Not Found) ke halaman utama portal
+ErrorDocument 404 /index.php

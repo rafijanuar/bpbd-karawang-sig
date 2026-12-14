@@ -36,12 +36,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['aksi'])) {
     exit;
 }
 
-$dataSurvei = $pdo->query("SELECT w.*, d.nama_desa, k.nama_kecamatan, jb.nama_bencana, u.nama_lengkap AS nama_petugas
+$dataSurvei = $pdo->query("SELECT w.*, d.nama_desa, k.nama_kecamatan, jb.nama_bencana, 
+                                  u.nama_lengkap AS nama_petugas,
+                                  v.nama_lengkap AS nama_verifikator
                            FROM wilayah_rawan w
                            JOIN desa d ON w.id_desa = d.id_desa
                            JOIN kecamatan k ON d.id_kecamatan = k.id_kecamatan
                            JOIN jenis_bencana jb ON w.id_bencana = jb.id_bencana
                            JOIN users u ON w.id_petugas = u.id_user
+                           LEFT JOIN users v ON w.id_verifikator = v.id_user
                            ORDER BY FIELD(w.status_verifikasi, 'Pending', 'Revisi', 'Disetujui'), w.tgl_survei DESC")->fetchAll();
 
 // Hitung Ringkasan KPI
@@ -227,7 +230,7 @@ $jumlahBencana = array_map('intval', array_column($statBencana, 'jumlah'));
                                 <th class="p-4">Bencana &amp; Kerawanan</th>
                                 <th class="p-4">Koordinat &amp; Bukti</th>
                                 <th class="p-4">Petugas TRC</th>
-                                <th class="p-4">Status</th>
+                                <th class="p-4">Status &amp; Verifikator</th>
                                 <th class="p-4 text-center no-print">Aksi Verifikasi</th>
                             </tr>
                         </thead>
@@ -277,6 +280,13 @@ $jumlahBencana = array_map('intval', array_column($statBencana, 'jumlah'));
                                            ($row['status_verifikasi'] === 'Revisi' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800') ?>">
                                         <?= e($row['status_verifikasi']) ?>
                                     </span>
+
+                                    <?php if (!empty($row['nama_verifikator']) && $row['status_verifikasi'] !== 'Pending'): ?>
+                                        <div class="text-[11px] text-slate-600 mt-1.5 font-medium">
+                                            Oleh: <strong class="text-slate-800"><?= e($row['nama_verifikator']) ?></strong>
+                                        </div>
+                                    <?php endif; ?>
+
                                     <?php if (!empty($row['catatan_revisi'])): ?>
                                         <div class="text-[11px] text-red-600 mt-1 max-w-[160px]">Catatan: <?= e($row['catatan_revisi']) ?></div>
                                     <?php endif; ?>
